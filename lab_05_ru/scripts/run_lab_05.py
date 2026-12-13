@@ -10,10 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from benchmark.adapters import AdapterSettings, build_adapter
-from benchmark.dataset import AudioItem, FLEURS_CONFIGS, decode_audio, load_fleurs_test
-from benchmark.report import load_run, write_reports
-from benchmark.runner import run_benchmark
+from benchmark.adapters import AdapterSettings, build_adapter  # noqa: E402
+from benchmark.dataset import AudioItem, FLEURS_CONFIGS, decode_audio, load_fleurs_test  # noqa: E402
+from benchmark.report import load_run, write_reports  # noqa: E402
+from benchmark.runner import run_benchmark  # noqa: E402
 
 
 def parser() -> argparse.ArgumentParser:

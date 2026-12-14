@@ -11,3 +11,4 @@ faster-whisper
 transformers==4.46.3
 gigaam
 soundfile
+tqdm>=4.66

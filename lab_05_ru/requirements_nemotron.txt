@@ -7,3 +7,4 @@ numpy>=2.0
 datasets==5.2.0
 transformers>=5.13.0
 soundfile
+tqdm>=4.66

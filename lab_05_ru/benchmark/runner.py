@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
+from tqdm import tqdm
+
 from benchmark.dataset import AudioItem
 from benchmark.manifest import manifest_path, save_descriptor, validate_descriptor
 from benchmark.schema import PredictionRecord, RunDescriptor
@@ -43,14 +45,15 @@ def run_benchmark(adapter, items: Iterable[AudioItem], dataset_fingerprint: str,
     predictions_path = output_dir / "predictions.jsonl"
     predictions = _load_predictions(predictions_path)
     finished = {record.item_id for record in predictions}
-    if any(item.item_id not in finished for item in items):
+    pending = [item for item in items if item.item_id not in finished]
+    if pending:
         getattr(adapter, "prepare", lambda: None)()
-    with predictions_path.open("a", encoding="utf-8") as handle:
-        for item in items:
-            if item.item_id in finished:
-                continue
-            record = adapter.transcribe(item)
-            handle.write(json.dumps(record.to_dict(), ensure_ascii=False) + "\n")
-            handle.flush()
-            predictions.append(record)
+    with tqdm(total=len(items), initial=len(items) - len(pending), desc=f"{descriptor.model_name} {descriptor.language}", unit="зап.", mininterval=1.0) as progress:
+        with predictions_path.open("a", encoding="utf-8") as handle:
+            for item in pending:
+                record = adapter.transcribe(item)
+                handle.write(json.dumps(record.to_dict(), ensure_ascii=False) + "\n")
+                handle.flush()
+                predictions.append(record)
+                progress.update()
     return RunResult(descriptor, predictions, len(predictions), sum(item.audio_seconds for item in items), sum(record.inference_seconds for record in predictions))
